@@ -3,41 +3,47 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>내 보험 30초 셀프 진단 · 내보험다모아</title>
-<meta name="description" content="앱 설치 없이 30초 만에 내 보험료 수준과 중복·누락 특약을 확인해 보세요.">
+<title>내보험다모아 · 30초 AI 보험 점검</title>
+<meta name="description" content="채팅으로 30초 만에 내 보험료와 5대 핵심 보장을 진단해 보세요.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
 <style>
   :root {
-    --bg: #f4f6fa;
-    --card: #ffffff;
-    --text: #141824;
-    --sub: #646d82;
-    --line: #e6eaf2;
-    --accent: #00b894;
-    --accent-dark: #00997a;
-    --accent-soft: #e6f9f4;
-    --warn: #ff7675;
-    --warn-soft: #fff0f0;
-    --blue: #2d7ff9;
-    --blue-soft: #eef4ff;
-    --shadow: 0 8px 24px rgba(20, 24, 36, 0.06);
+    --bg: #eef1f5;
+    --panel: #ffffff;
+    --bot: #ffffff;
+    --user: #3182f6;
+    --user-text: #ffffff;
+    --text: #191f28;
+    --sub: #6b7684;
+    --line: #e2e6ec;
+    --mint: #00b887;
+    --mint-soft: #e6f8f2;
+    --blue: #3182f6;
+    --blue-soft: #e8f3ff;
+    --warn: #f04452;
+    --warn-soft: #ffeeef;
+    --amber: #f59f00;
+    --amber-soft: #fff8e6;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0f131c;
-      --card: #181e2c;
-      --text: #f1f4fa;
-      --sub: #9aa3b8;
-      --line: #262f42;
-      --accent: #00d2a8;
-      --accent-dark: #00b894;
-      --accent-soft: rgba(0, 210, 168, 0.14);
-      --warn: #ff8585;
-      --warn-soft: rgba(255, 133, 133, 0.14);
-      --blue: #589bff;
-      --blue-soft: rgba(88, 155, 255, 0.14);
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --bg: #0f131a;
+      --panel: #191f2a;
+      --bot: #1f2633;
+      --user: #3182f6;
+      --user-text: #ffffff;
+      --text: #f2f4f6;
+      --sub: #9ea8b4;
+      --line: #2c3545;
+      --mint: #00d29b;
+      --mint-soft: rgba(0, 210, 155, 0.14);
+      --blue: #4d97ff;
+      --blue-soft: rgba(77, 151, 255, 0.15);
+      --warn: #ff6b76;
+      --warn-soft: rgba(255, 107, 118, 0.15);
+      --amber: #ffb833;
+      --amber-soft: rgba(255, 184, 51, 0.14);
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -47,151 +53,190 @@
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
-    padding: 18px 16px 40px;
   }
-  .wrap { max-width: 480px; margin: 0 auto; }
-  .top-badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: var(--accent-soft); color: var(--accent-dark);
-    font-weight: 700; font-size: 12px; padding: 6px 12px;
-    border-radius: 999px; margin-bottom: 12px;
+  .shell {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
   }
-  @media (prefers-color-scheme: dark) { .top-badge { color: var(--accent); } }
-  .card {
-    background: var(--card); border-radius: 22px; padding: 22px 20px;
-    box-shadow: var(--shadow); border: 1px solid var(--line); margin-bottom: 14px;
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
-  h1 { font-size: 22px; font-weight: 800; margin: 0 0 8px; letter-spacing: -0.02em; }
-  .subtitle { font-size: 14px; color: var(--sub); margin: 0 0 18px; }
-  .progress-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
-  .progress-bar { flex: 1; height: 7px; background: var(--line); border-radius: 999px; overflow: hidden; }
-  .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
-  .progress-txt { font-size: 12px; font-weight: 700; color: var(--sub); min-width: 34px; text-align: right; }
-  .opt-grid { display: grid; gap: 10px; }
-  .opt-btn {
-    width: 100%; text-align: left; padding: 15px 16px; border-radius: 14px;
-    border: 1.5px solid var(--line); background: var(--card); color: var(--text);
-    font-size: 15px; font-weight: 600; cursor: pointer;
-    display: flex; justify-content: space-between; align-items: center; transition: all 0.15s ease;
+  .agent-info { display: flex; align-items: center; gap: 10px; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--mint));
+    color: #fff; font-weight: 800; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
   }
-  .opt-btn:active { transform: scale(0.985); }
-  .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
-  @media (prefers-color-scheme: dark) { .opt-btn.selected { color: var(--accent); } }
-  .opt-sub { font-size: 12px; font-weight: 500; color: var(--sub); margin-top: 2px; }
-  .nav-row { display: flex; gap: 10px; margin-top: 18px; }
-  .btn {
-    flex: 1; border: none; border-radius: 14px; padding: 15px;
-    font-size: 15px; font-weight: 700; cursor: pointer; text-align: center;
-    text-decoration: none; display: inline-flex; justify-content: center; align-items: center; gap: 6px;
+  .agent-name { font-size: 14.5px; font-weight: 800; }
+  .agent-sub { font-size: 11.5px; color: var(--mint); font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); display: inline-block; }
+  .reset-btn {
+    border: 1px solid var(--line); background: var(--panel); color: var(--sub);
+    font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; cursor: pointer;
   }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-ghost { background: var(--line); color: var(--text); flex: 0 0 88px; }
-  .btn-kakao { background: #fee500; color: #191919; margin-top: 10px; width: 100%; }
-  .gauge-box {
-    display: flex; align-items: center; gap: 18px; background: var(--bg);
-    padding: 16px; border-radius: 16px; margin-bottom: 16px;
+
+  .chat-area {
+    flex: 1;
+    padding: 16px 14px 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
-  .score-ring { position: relative; width: 82px; height: 82px; flex-shrink: 0; }
-  .score-num {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; font-weight: 800; font-size: 20px; line-height: 1.1;
+  .row { display: flex; align-items: flex-end; gap: 8px; animation: pop 0.22s ease; }
+  .row.user { justify-content: flex-end; }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
   }
-  .score-num span { font-size: 11px; color: var(--sub); font-weight: 600; }
-  .pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin-bottom: 6px; }
-  .pill-warn { background: var(--warn-soft); color: var(--warn); }
-  .pill-ok { background: var(--accent-soft); color: var(--accent-dark); }
-  .pill-blue { background: var(--blue-soft); color: var(--blue); }
-  .tip-list { display: grid; gap: 10px; margin-bottom: 6px; }
-  .tip-item { padding: 13px 14px; border-radius: 14px; background: var(--bg); font-size: 13.5px; }
-  .tip-item strong { display: block; margin-bottom: 3px; font-size: 14px; }
-  .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 12.5px; font-weight: 700; color: var(--sub); margin-bottom: 6px; }
+  .bot-ico {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--mint));
+    color: #fff; font-size: 11px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .bubble {
+    max-width: 82%;
+    padding: 11px 14px;
+    border-radius: 18px;
+    font-size: 14.5px;
+    word-break: keep-all;
+  }
+  .row.bot .bubble {
+    background: var(--bot);
+    border: 1px solid var(--line);
+    border-top-left-radius: 4px;
+  }
+  .row.user .bubble {
+    background: var(--user);
+    color: var(--user-text);
+    border-top-right-radius: 4px;
+    font-weight: 600;
+  }
+
+  .typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
+  .typing span {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--sub);
+    animation: blink 1.1s infinite ease-in-out;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.18s; }
+  .typing span:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+
+  .card-bubble {
+    width: 100%;
+    max-width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .bar-wrap { background: var(--bg); border-radius: 12px; padding: 12px; margin: 10px 0; }
+  .bar-row { margin-bottom: 10px; }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+  .bar-track { height: 9px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+
+  .save-tag {
+    font-size: 12.5px; font-weight: 700; padding: 9px 11px; border-radius: 10px;
+    background: var(--mint-soft); color: var(--mint); margin-bottom: 12px;
+  }
+  .save-tag.warn { background: var(--warn-soft); color: var(--warn); }
+
+  .bal-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+  }
+  .bal-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+  .b-ok { background: var(--mint-soft); color: var(--mint); }
+  .b-chk { background: var(--amber-soft); color: var(--amber); }
+  .b-need { background: var(--warn-soft); color: var(--warn); }
+
+  /* 하단 선택 도크 */
+  .dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  .opt-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt-chip {
+    border: 1.5px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .opt-chip.selected {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .btn-main {
+    width: 100%; border: none; border-radius: 12px; padding: 14px;
+    background: var(--blue); color: #fff; font-size: 15px; font-weight: 700;
+    cursor: pointer; margin-top: 8px; text-decoration: none; display: block; text-align: center;
+  }
+  .btn-main:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-kakao {
+    width: 100%; border: none; border-radius: 12px; padding: 13px;
+    background: #fee500; color: #191919; font-size: 14.5px; font-weight: 700;
+    cursor: pointer; margin-top: 8px; text-decoration: none; display: block; text-align: center;
+  }
+
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 4px; }
   .field input {
-    width: 100%; padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--line);
-    background: var(--bg); color: var(--text); font-size: 15px; outline: none;
+    width: 100%; padding: 11px 12px; border-radius: 10px; border: 1.5px solid var(--line);
+    background: var(--bg); color: var(--text); font-size: 14.5px; outline: none;
   }
-  .field input:focus { border-color: var(--accent); }
+  .field input:focus { border-color: var(--blue); }
   .agree-row {
-    display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px;
-    color: var(--sub); margin: 12px 0 16px; cursor: pointer;
+    display: flex; align-items: flex-start; gap: 7px; font-size: 12px; color: var(--sub); margin: 8px 0; cursor: pointer;
   }
-  .agree-row input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--accent); }
+  .agree-row input { margin-top: 2px; width: 15px; height: 15px; accent-color: var(--blue); }
   .hidden { display: none; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top-badge">🛡️ 내보험다모아 · 30초 셀프 진단</div>
-
-  <div id="quizCard" class="card">
-    <div class="progress-wrap">
-      <div class="progress-bar"><div id="progFill" class="progress-fill" style="width:25%"></div></div>
-      <div id="progTxt" class="progress-txt">1 / 4</div>
+<div class="shell">
+  <div class="header">
+    <div class="agent-info">
+      <div class="avatar">보</div>
+      <div>
+        <div class="agent-name">내보험다모아 30초 점검</div>
+        <div class="agent-sub"><span class="live-dot"></span>실시간 자동 진단 중</div>
+      </div>
     </div>
-    <h1 id="qHead">나이가 어떻게 되시나요?</h1>
-    <p class="subtitle" id="qSub">또래 평균 보험료와 보장 기준을 맞춰볼게요.</p>
-    <div id="optList" class="opt-grid"></div>
-    <div class="nav-row">
-      <button id="prevBtn" class="btn btn-ghost hidden" type="button">이전</button>
-      <button id="nextBtn" class="btn btn-primary" type="button" disabled>다음</button>
-    </div>
+    <button class="reset-btn" type="button" onclick="location.reload()">처음부터</button>
   </div>
 
-  <div id="resultWrap" class="hidden">
-    <div class="card">
-      <h1>내 보험 진단 리포트</h1>
-      <p class="subtitle" id="resSummary"></p>
-      <div class="gauge-box">
-        <div class="score-ring">
-          <svg viewBox="0 0 80 80" width="82" height="82">
-            <circle cx="40" cy="40" r="34" fill="none" stroke="var(--line)" stroke-width="8"/>
-            <circle id="scoreArc" cx="40" cy="40" r="34" fill="none" stroke="var(--accent)" stroke-width="8"
-              stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="60" transform="rotate(-90 40 40)"/>
-          </svg>
-          <div class="score-num"><b id="scoreVal">74</b><span>점</span></div>
-        </div>
-        <div>
-          <span id="statusPill" class="pill pill-warn">점검 권장</span>
-          <div id="statusHead" style="font-weight:700;font-size:15px;margin-bottom:4px;"></div>
-          <div id="statusDesc" style="font-size:13px;color:var(--sub);"></div>
-        </div>
-      </div>
-      <div class="tip-list" id="tipList"></div>
-    </div>
-
-    <div class="card" id="dbCard">
-      <span class="pill pill-blue">무료 1:1 분석표 받기</span>
-      <h1 style="font-size:19px;">내 증권 기준 정확한 점검표 받아보기</h1>
-      <p class="subtitle" style="margin-bottom:14px;">중복 특약·불필요한 갱신형만 짚어 1장 요약표로 보내드려요.</p>
-
-      <div id="formBody">
-        <div class="field">
-          <label for="uName">이름 (또는 닉네임)</label>
-          <input id="uName" type="text" placeholder="예: 김민수">
-        </div>
-        <div class="field">
-          <label for="uPhone">연락처</label>
-          <input id="uPhone" type="tel" placeholder="010-0000-0000">
-        </div>
-        <label class="agree-row">
-          <input id="uAgree" type="checkbox">
-          <span>[필수] 보험 무료 점검 상담을 위한 성명·연락처 수집 및 이용에 동의합니다.</span>
-        </label>
-        <button id="submitBtn" class="btn btn-primary" style="width:100%;" type="button">무료 점검표 신청하기</button>
-        <a class="btn btn-kakao" href="https://open.kakao.com/o/sEof0Bci" target="_blank" rel="noopener">💬 바로 오픈채팅으로 물어보기</a>
-      </div>
-
-      <div id="doneBox" class="hidden" style="text-align:center;padding:12px 0;">
-        <div style="font-size:32px;margin-bottom:6px;">✅</div>
-        <div style="font-weight:800;font-size:17px;margin-bottom:6px;">점검 신청이 접수되었어요!</div>
-        <div style="font-size:13.5px;color:var(--sub);margin-bottom:14px;">확인 후 순차적으로 연락드릴게요.</div>
-        <a class="btn btn-kakao" href="https://open.kakao.com/o/sEof0Bci" target="_blank" rel="noopener">💬 오픈채팅으로 증권 바로 보내기</a>
-      </div>
-    </div>
-
-    <button id="retryBtn" class="btn btn-ghost" style="width:100%;" type="button">처음부터 다시 진단하기</button>
-  </div>
+  <div id="chat" class="chat-area"></div>
+  <div id="dock" class="dock hidden"></div>
 </div>
 
 <script>
@@ -205,177 +250,231 @@ const ENTRIES = {
   goal: "entry.1370760832"
 };
 
-const steps = [
-  {
-    key: 'age',
-    title: '나이가 어떻게 되시나요?',
-    sub: '또래 평균 보험료와 보장 기준을 맞춰볼게요.',
-    opts: [
-      { v: '20대', t: '20대', s: '사회초년생·실손/기본 진단비 중심' },
-      { v: '30대', t: '30대', s: '결혼·출산·가장 책임기' },
-      { v: '40대', t: '40대', s: '가족력·성인병 집중 대비기' },
-      { v: '50대+', t: '50대 이상', s: '노후 간병·치매·실손 유지 점검기' }
-    ]
-  },
-  {
-    key: 'pay',
-    title: '한 달 보험료는 대략 얼마인가요?',
-    sub: '실손 + 종합보험 합산 기준이에요.',
-    opts: [
-      { v: '5만 이하', t: '5만 원 이하', s: '가성비/실손 위주 구성' },
-      { v: '5~10만', t: '5만 ~ 10만 원', s: '가장 무난한 평균 구간' },
-      { v: '10~20만', t: '10만 ~ 20만 원', s: '보장은 든든하지만 중복 체크 필요' },
-      { v: '20만 이상', t: '20만 원 이상', s: '저축성·갱신형 섞여 있을 확률 높음' }
-    ]
-  },
-  {
-    key: 'silson',
-    title: '실손보험(실비)은 몇 세대인가요?',
-    sub: '모르시면 대략적인 가입 시기로 골라주세요.',
-    opts: [
-      { v: '1~2세대', t: '1~2세대 (2017년 3월 이전)', s: '자기부담금 적지만 보험료 인상 큰 편' },
-      { v: '3세대', t: '3세대 (2017.04 ~ 2021.06)', s: '착한실손·비급여 특약 분리형' },
-      { v: '4세대', t: '4세대 (2021.07 이후)', s: '보험료 저렴·비급여 할증형' },
-      { v: '미확인', t: '미가입 / 잘 모름', s: '가입 여부·세대 확인 필요' }
-    ]
-  },
-  {
-    key: 'goal',
-    title: '가장 걱정되거나 점검하고 싶은 부분은?',
-    sub: '우선순위에 맞춰 진단해 드릴게요.',
-    opts: [
-      { v: '보험료 절감', t: '매달 나가는 보험료 줄이기', s: '불필요한 특약·중복 보장 정리' },
-      { v: '진단비 점검', t: '암·뇌·심장 진단비 충분한지', s: '가족력·최신 치료비 대비' },
-      { v: '갱신 걱정', t: '앞으로 보험료 폭탄 맞을까 봐', s: '갱신형 vs 비갱신형 비율 확인' },
-      { v: '숨은보험금', t: '못 받은 보험금·청구 누락 찾기', s: '실손24·과거 진료비 청구 확인' }
-    ]
+const chat = document.getElementById('chat');
+const dock = document.getElementById('dock');
+const state = { gender: '', age: '', held: [], pay: '', silson: '', consultType: '', contactTime: '상관없음' };
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function scrollDown() { setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 40); }
+
+function addBubble(who, html) {
+  const row = document.createElement('div');
+  row.className = 'row ' + who;
+  if (who === 'bot') {
+    row.innerHTML = `<div class="bot-ico">보</div><div class="bubble">${html}</div>`;
+  } else {
+    row.innerHTML = `<div class="bubble">${html}</div>`;
   }
-];
+  chat.appendChild(row);
+  scrollDown();
+  return row;
+}
 
-let idx = 0;
-const ans = {};
-const quizCard = document.getElementById('quizCard');
-const resultWrap = document.getElementById('resultWrap');
-const optList = document.getElementById('optList');
-const prevBtn = document.getElementById('prevBtn');
-const nextBtn = document.getElementById('nextBtn');
+async function botSay(html, delay = 520) {
+  const t = document.createElement('div');
+  t.className = 'row bot';
+  t.innerHTML = `<div class="bot-ico">보</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(t);
+  scrollDown();
+  await sleep(delay);
+  t.remove();
+  return addBubble('bot', html);
+}
 
-function renderStep() {
-  const s = steps[idx];
-  document.getElementById('progFill').style.width = ((idx + 1) / steps.length * 100) + '%';
-  document.getElementById('progTxt').textContent = `${idx + 1} / ${steps.length}`;
-  document.getElementById('qHead').textContent = s.title;
-  document.getElementById('qSub').textContent = s.sub;
-  prevBtn.classList.toggle('hidden', idx === 0);
-  nextBtn.textContent = idx === steps.length - 1 ? '진단 결과 보기' : '다음';
-  nextBtn.disabled = !ans[s.key];
-
-  optList.innerHTML = '';
-  s.opts.forEach(o => {
+function showOptions(opts, onPick) {
+  dock.classList.remove('hidden');
+  dock.innerHTML = `<div class="opt-wrap"></div>`;
+  const wrap = dock.querySelector('.opt-wrap');
+  opts.forEach(o => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'opt-btn' + (ans[s.key] === o.v ? ' selected' : '');
-    b.innerHTML = `<div><div>${o.t}</div><div class="opt-sub">${o.s}</div></div><span>${ans[s.key] === o.v ? '✓' : '›'}</span>`;
-    b.onclick = () => { ans[s.key] = o.v; renderStep(); };
-    optList.appendChild(b);
+    b.className = 'opt-chip';
+    b.textContent = o;
+    b.onclick = () => {
+      dock.classList.add('hidden');
+      addBubble('user', o);
+      onPick(o);
+    };
+    wrap.appendChild(b);
+  });
+  scrollDown();
+}
+
+function showMultiOptions(opts, onDone) {
+  dock.classList.remove('hidden');
+  dock.innerHTML = `<div class="opt-wrap"></div><button class="btn-main" type="button" disabled>선택 완료</button>`;
+  const wrap = dock.querySelector('.opt-wrap');
+  const doneBtn = dock.querySelector('.btn-main');
+  let picked = [];
+
+  opts.forEach(o => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt-chip';
+    b.textContent = o;
+    b.onclick = () => {
+      if (o === '잘 모름') {
+        picked = b.classList.contains('selected') ? [] : ['잘 모름'];
+        wrap.querySelectorAll('.opt-chip').forEach(x => x.classList.toggle('selected', x === b && picked.length === 1));
+      } else {
+        wrap.querySelectorAll('.opt-chip').forEach(x => { if (x.textContent === '잘 모름') x.classList.remove('selected'); });
+        picked = picked.filter(x => x !== '잘 모름');
+        b.classList.toggle('selected');
+        if (b.classList.contains('selected')) picked.push(o);
+        else picked = picked.filter(x => x !== o);
+      }
+      doneBtn.disabled = picked.length === 0;
+    };
+    wrap.appendChild(b);
+  });
+
+  doneBtn.onclick = () => {
+    dock.classList.add('hidden');
+    addBubble('user', picked.join(', '));
+    onDone(picked);
+  };
+  scrollDown();
+}
+
+async function runFlow() {
+  await botSay('안녕하세요! <b>내보험다모아</b> 30초 보험 점검 매니저예요 😊', 450);
+  await botSay('앱 설치 없이 또래 평균이랑 비교해서 <b>불필요한 보험료</b>나 <b>빠진 보장</b>만 딱 짚어드릴게요.<br><br>먼저 성별이 어떻게 되시나요?', 650);
+
+  showOptions(['남성', '여성'], async g => {
+    state.gender = g;
+    await botSay('연령대도 골라주세요!', 450);
+    showOptions(['20대', '30대', '40대', '50대 이상'], async a => {
+      state.age = a;
+      await botSay('지금 가입돼 있는 보험을 <b>모두</b> 눌러주세요.<br>(기억나는 것만 고르셔도 돼요!)', 550);
+      showMultiOptions(['실손(실비)', '암·건강종합', '뇌·심장', '운전자', '치아', '종신·저축', '잘 모름'], async held => {
+        state.held = held;
+        await botSay('한 달에 총 보험료는 대략 얼마 정도 내고 계세요?', 500);
+        showOptions(['5만 원 이하', '5~10만 원', '10~15만 원', '15~25만 원', '25만 원 이상'], async p => {
+          state.pay = p;
+          await botSay('마지막으로, 실손보험(실비)은 몇 세대인가요?', 500);
+          showOptions(['1~2세대 (~17.03)', '3세대 (17~21.06)', '4세대 (21.07~)', '미가입 / 잘 모름'], async s => {
+            state.silson = s;
+            await botSay('잠시만요, 또래 평균과 5대 핵심 보장 밸런스를 계산하고 있어요… 🔍', 750);
+            showReportCard();
+          });
+        });
+      });
+    });
   });
 }
 
-function showResult() {
-  quizCard.classList.add('hidden');
-  resultWrap.classList.remove('hidden');
+async function showReportCard() {
+  const avgMap = { '20대': 8, '30대': 11, '40대': 15, '50대 이상': 19 };
+  const payMap = { '5만 원 이하': 4, '5~10만 원': 8, '10~15만 원': 13, '15~25만 원': 20, '25만 원 이상': 28 };
+  const avg = avgMap[state.age] || 12;
+  const mine = payMap[state.pay] || 12;
+  const maxVal = Math.max(avg, mine, 25);
+  const over = mine > avg + 2;
+  const diff = mine - avg;
 
-  let score = 78;
-  if (ans.pay === '20만 이상') score -= 18;
-  else if (ans.pay === '10~20만') score -= 8;
-  if (ans.silson === '1~2세대') score -= 8;
-  if (ans.silson === '미확인') score -= 12;
+  const h = state.held;
+  const has = k => h.includes(k);
+  const bals = [
+    ['실손의료비', state.silson.includes('1~2세대') ? ['유지/전환 확인', 'b-chk'] : (state.silson.includes('미가입') ? ['점검필요', 'b-need'] : ['보유중', 'b-ok'])],
+    ['암 진단비', has('암·건강종합') ? ['보유중(점검)', 'b-ok'] : ['미확인', 'b-chk']],
+    ['뇌·심혈관 질환', has('뇌·심장') ? ['보유중(점검)', 'b-ok'] : ['보완권장', 'b-need']],
+    ['종신·저축성 비중', has('종신·저축') ? ['다이어트 체크', 'b-need'] : ['양호', 'b-ok']],
+    ['운전자·치아', (has('운전자') || has('치아')) ? ['보유중', 'b-ok'] : ['선택확인', 'b-chk']]
+  ];
 
-  document.getElementById('scoreArc').style.strokeDashoffset = 213.6 * (1 - score / 100);
-  document.getElementById('scoreVal').textContent = score;
-  document.getElementById('resSummary').textContent = `${ans.age} · 월 ${ans.pay} · 실손 ${ans.silson} 기준`;
+  const cardRow = document.createElement('div');
+  cardRow.className = 'row bot';
+  cardRow.innerHTML = `
+    <div class="card-bubble">
+      <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:3px;">${state.age} ${state.gender} · 실손 ${state.silson}</div>
+      <div style="font-size:16px;font-weight:800;">📊 내 보험 1차 진단 리포트</div>
+      <div class="bar-wrap">
+        <div class="bar-row">
+          <div class="bar-top"><span>또래 적정 평균</span><span>약 ${avg}만 원</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(avg/maxVal*100)}%;background:var(--sub);"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span>내 월 보험료</span><span>${state.pay}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(mine/maxVal*100)}%;background:${over ? 'var(--warn)' : 'var(--blue)'};"></div></div>
+        </div>
+      </div>
+      <div class="save-tag ${over ? 'warn' : ''}">
+        ${over ? `또래 평균보다 월 약 ${diff}만 원 높아요 (연 약 ${diff*12}만 원 절감 여지)` : '보험료 총액은 무난해요! 특약 중복·갱신 여부만 확인하면 좋아요.'}
+      </div>
+      <div style="font-size:13.5px;font-weight:800;margin-bottom:4px;">5대 핵심 보장 밸런스</div>
+      ${bals.map(b => `<div class="bal-row"><span>${b[0]}</span><span class="badge ${b[1][1]}">${b[1][0]}</span></div>`).join('')}
+    </div>
+  `;
+  chat.appendChild(cardRow);
+  scrollDown();
 
-  const pill = document.getElementById('statusPill');
-  const head = document.getElementById('statusHead');
-  const desc = document.getElementById('statusDesc');
+  await sleep(700);
+  await botSay('내 증권 기준으로 정확한 <b>중복 특약·절감액 1장 요약표</b>를 보내드릴 수 있어요.<br><br>원하시는 상담 방식을 골라주세요!', 600);
 
-  if (score < 70) {
-    pill.className = 'pill pill-warn';
-    pill.textContent = '리모델링 우선 권장';
-    head.textContent = '보험료 누수 가능성이 보여요';
-    desc.textContent = '갱신형 특약이나 중복 담보만 정리해도 월 납입금을 크게 줄일 수 있어요.';
-  } else {
-    pill.className = 'pill pill-ok';
-    pill.textContent = '부분 점검 권장';
-    head.textContent = '기본 틀은 잡혀 있지만 틈새 확인이 필요해요';
-    desc.textContent = '연령대 대비 빠진 진단비나 실손 유지 조건을 한 번 짚어보면 좋아요.';
-  }
-
-  const tips = [];
-  if (ans.silson === '1~2세대') {
-    tips.push({ t: '1~2세대 실손 유지 vs 전환 체크', d: '병원 이용이 적다면 최근 시행된 1·2세대 실손보험료 50% 할인 대상인지부터 확인해 보세요.' });
-  } else if (ans.silson === '미확인') {
-    tips.push({ t: '내 실손 가입 여부·세대부터 조회', d: '실손이 없거나 중복 가입된 경우가 의외로 많아요. 내보험다보여에서 1분이면 확인됩니다.' });
-  } else {
-    tips.push({ t: `${ans.silson} 실손 청구 누락 점검`, d: '약제비·통원비 소액도 실손24로 묶어 청구할 수 있어요. 최근 3년 내 미청구 건을 챙겨보세요.' });
-  }
-
-  if (ans.pay === '20만 이상' || ans.pay === '10~20만') {
-    tips.push({ t: '월 납입료 다이어트 여지 확인', d: '종신보험을 건강보험처럼 넣었거나, CI·갱신형 특약 비중이 높으면 20~30% 절감이 가능해요.' });
-  } else {
-    tips.push({ t: `${ans.age} 핵심 3대 진단비 균형 확인`, d: '암·뇌혈관·허혈성심장질환 범위가 구형(뇌출혈·급성심근경색만)으로 좁게 잡혀 있지 않은지 보세요.' });
-  }
-
-  tips.push({ t: `우선 고민: ${ans.goal}`, d: '증권 사진 1~2장만 보내주시면 불필요한 건 빼고 딱 필요한 기준만 1장으로 정리해 드려요.' });
-  document.getElementById('tipList').innerHTML = tips.map(x => `<div class="tip-item"><strong>• ${x.t}</strong>${x.d}</div>`).join('');
+  showOptions(['💬 채팅상담 (카톡·문자)', '📞 전화상담'], async way => {
+    state.consultType = way;
+    if (way.includes('전화')) {
+      await botSay('네, <b>전화상담</b>으로 편하신 시간대에 연락드릴게요!<br>통화 가능한 시간대를 골라주세요.', 450);
+      showOptions(['상관없음', '오전 (09~12시)', '오후 (12~18시)', '저녁 (18시 이후)'], async t => {
+        state.contactTime = t;
+        showLeadForm();
+      });
+    } else {
+      await botSay('네, 부담 없이 <b>채팅(카톡·문자)</b>으로 1장 요약표만 쏙 보내드릴게요!', 450);
+      showLeadForm();
+    }
+  });
 }
 
-prevBtn.onclick = () => { if (idx > 0) { idx--; renderStep(); } };
-nextBtn.onclick = () => { if (idx < steps.length - 1) { idx++; renderStep(); } else { showResult(); } };
+function showLeadForm() {
+  dock.classList.remove('hidden');
+  dock.innerHTML = `
+    <div id="leadFormBox">
+      <div class="field"><label>이름 (또는 닉네임)</label><input id="uName" type="text" placeholder="예: 김민수"></div>
+      <div class="field"><label>연락처</label><input id="uPhone" type="tel" placeholder="010-0000-0000"></div>
+      <label class="agree-row">
+        <input id="uAgree" type="checkbox">
+        <span>[필수] 무료 보험 점검 안내를 위한 성명·연락처 수집·이용에 동의합니다.</span>
+      </label>
+      <button id="submitBtn" class="btn-main" type="button">무료 점검 리포트 신청하기</button>
+    </div>
+  `;
+  scrollDown();
 
-document.getElementById('submitBtn').onclick = async () => {
-  const name = document.getElementById('uName').value.trim();
-  const phone = document.getElementById('uPhone').value.trim();
-  const agree = document.getElementById('uAgree').checked;
-  const btn = document.getElementById('submitBtn');
-  if (!name || !phone || !agree) {
-    btn.textContent = '이름·연락처·동의 체크를 확인해 주세요';
-    setTimeout(() => { btn.textContent = '무료 점검표 신청하기'; }, 1800);
-    return;
-  }
-  btn.disabled = true;
-  btn.textContent = '접수 중...';
+  document.getElementById('submitBtn').onclick = async () => {
+    const name = document.getElementById('uName').value.trim();
+    const phone = document.getElementById('uPhone').value.trim();
+    const agree = document.getElementById('uAgree').checked;
+    const btn = document.getElementById('submitBtn');
+    if (!name || !phone || !agree) {
+      btn.textContent = '이름·연락처·동의 체크를 확인해 주세요';
+      setTimeout(() => { btn.textContent = '무료 점검 리포트 신청하기'; }, 1800);
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '접수 중...';
 
-  const body = new URLSearchParams();
-  body.append(ENTRIES.name, name);
-  body.append(ENTRIES.phone, phone);
-  body.append(ENTRIES.age, ans.age || '');
-  body.append(ENTRIES.pay, ans.pay || '');
-  body.append(ENTRIES.silson, ans.silson || '');
-  body.append(ENTRIES.goal, ans.goal || '');
+    const body = new URLSearchParams();
+    body.append(ENTRIES.name, name);
+    body.append(ENTRIES.phone, phone);
+    body.append(ENTRIES.age, `${state.age} ${state.gender}`);
+    body.append(ENTRIES.pay, state.pay);
+    body.append(ENTRIES.silson, state.silson);
+    body.append(ENTRIES.goal, `보유:${state.held.join(', ')} | 방식:${state.consultType}(${state.contactTime})`);
 
-  try {
-    await fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body });
-    document.getElementById('formBody').classList.add('hidden');
-    document.getElementById('doneBox').classList.remove('hidden');
-  } catch (e) {
-    btn.disabled = false;
-    btn.textContent = '다시 시도해 주세요';
-  }
-};
+    try {
+      await fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body });
+      dock.classList.add('hidden');
+      addBubble('user', `${name} / ${phone} (${state.consultType})`);
+      await botSay(`✅ <b>${name}</b>님, 무료 점검 신청이 완료되었어요!<br><br>선택하신 <b>${state.consultType}</b>(${state.contactTime})으로 확인 후 바로 안내드릴게요.<br><br><a class="btn-kakao" href="https://open.kakao.com/o/sEof0Bci" target="_blank" rel="noopener">💬 기다리기 싫다면 오픈채팅 바로 열기</a>`, 450);
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = '다시 시도해 주세요';
+    }
+  };
+}
 
-document.getElementById('retryBtn').onclick = () => {
-  idx = 0;
-  resultWrap.classList.add('hidden');
-  quizCard.classList.remove('hidden');
-  document.getElementById('formBody').classList.remove('hidden');
-  document.getElementById('doneBox').classList.add('hidden');
-  document.getElementById('submitBtn').disabled = false;
-  document.getElementById('submitBtn').textContent = '무료 점검표 신청하기';
-  renderStep();
-};
-
-renderStep();
+runFlow();
 </script>
 </body>
 </html>
