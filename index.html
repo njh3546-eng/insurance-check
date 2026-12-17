@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>내보험다모아 · 30초 AI 보험 점검</title>
-<meta name="description" content="채팅으로 30초 만에 내 보험료와 5대 핵심 보장을 진단해 보세요.">
+<meta name="description" content="채팅으로 30초 만에 내 보험료 절감·부족한 보장·전체 보장분석을 진단해 보세요.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
 <style>
@@ -169,7 +169,6 @@
   .b-chk { background: var(--amber-soft); color: var(--amber); }
   .b-need { background: var(--warn-soft); color: var(--warn); }
 
-  /* 하단 선택 도크 */
   .dock {
     position: sticky;
     bottom: 0;
@@ -252,7 +251,7 @@ const ENTRIES = {
 
 const chat = document.getElementById('chat');
 const dock = document.getElementById('dock');
-const state = { gender: '', age: '', held: [], pay: '', silson: '', consultType: '', contactTime: '상관없음' };
+const state = { gender: '', age: '', held: [], pay: '', silson: '', purpose: '', consultType: '', contactTime: '상관없음' };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function scrollDown() { setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }), 40); }
@@ -342,16 +341,16 @@ async function runFlow() {
 
   showOptions(['남성', '여성'], async g => {
     state.gender = g;
-    await botSay('연령대도 골라주세요!', 450);
+    await botSay('연령대도 골라주세요!', 420);
     showOptions(['20대', '30대', '40대', '50대 이상'], async a => {
       state.age = a;
-      await botSay('지금 가입돼 있는 보험을 <b>모두</b> 눌러주세요.<br>(기억나는 것만 고르셔도 돼요!)', 550);
+      await botSay('현재 가입된 보험을 <b>모두</b> 눌러주세요.<br>(기억나는 것만 체크하셔도 돼요!)', 520);
       showMultiOptions(['실손(실비)', '암·건강종합', '뇌·심장', '운전자', '치아', '종신·저축', '잘 모름'], async held => {
         state.held = held;
-        await botSay('한 달에 총 보험료는 대략 얼마 정도 내고 계세요?', 500);
+        await botSay('한 달에 총 보험료는 대략 얼마 정도 내고 계세요?', 480);
         showOptions(['5만 원 이하', '5~10만 원', '10~15만 원', '15~25만 원', '25만 원 이상'], async p => {
           state.pay = p;
-          await botSay('마지막으로, 실손보험(실비)은 몇 세대인가요?', 500);
+          await botSay('마지막으로, 실손보험(실비)은 몇 세대인가요?', 480);
           showOptions(['1~2세대 (~17.03)', '3세대 (17~21.06)', '4세대 (21.07~)', '미가입 / 잘 모름'], async s => {
             state.silson = s;
             await botSay('잠시만요, 또래 평균과 5대 핵심 보장 밸런스를 계산하고 있어요… 🔍', 750);
@@ -409,20 +408,25 @@ async function showReportCard() {
   scrollDown();
 
   await sleep(700);
-  await botSay('내 증권 기준으로 정확한 <b>중복 특약·절감액 1장 요약표</b>를 보내드릴 수 있어요.<br><br>원하시는 상담 방식을 골라주세요!', 600);
+  await botSay('리포트 보신 결과, 어떤 방향으로 자세히 안내받아 보고 싶으세요?', 550);
 
-  showOptions(['💬 채팅상담 (카톡·문자)', '📞 전화상담'], async way => {
-    state.consultType = way;
-    if (way.includes('전화')) {
-      await botSay('네, <b>전화상담</b>으로 편하신 시간대에 연락드릴게요!<br>통화 가능한 시간대를 골라주세요.', 450);
-      showOptions(['상관없음', '오전 (09~12시)', '오후 (12~18시)', '저녁 (18시 이후)'], async t => {
-        state.contactTime = t;
+  showOptions(['💰 보험료 줄이기', '🛡️ 부족한 보장 채우기', '📊 보장분석'], async pur => {
+    state.purpose = pur;
+    await botSay(`네, <b>${pur}</b> 기준으로 내 증권 1장 요약표를 정리해 드릴게요!<br><br>원하시는 상담 방식을 골라주세요.`, 500);
+
+    showOptions(['💬 채팅상담 (카톡·문자)', '📞 전화상담'], async way => {
+      state.consultType = way;
+      if (way.includes('전화')) {
+        await botSay('네, <b>전화상담</b>으로 편하신 시간대에 연락드릴게요!<br>통화 가능한 시간대를 골라주세요.', 450);
+        showOptions(['상관없음', '오전 (09~12시)', '오후 (12~18시)', '저녁 (18시 이후)'], async t => {
+          state.contactTime = t;
+          showLeadForm();
+        });
+      } else {
+        await botSay('네, 부담 없이 <b>채팅(카톡·문자)</b>으로 1장 요약표만 쏙 보내드릴게요!', 450);
         showLeadForm();
-      });
-    } else {
-      await botSay('네, 부담 없이 <b>채팅(카톡·문자)</b>으로 1장 요약표만 쏙 보내드릴게요!', 450);
-      showLeadForm();
-    }
+      }
+    });
   });
 }
 
@@ -460,13 +464,13 @@ function showLeadForm() {
     body.append(ENTRIES.age, `${state.age} ${state.gender}`);
     body.append(ENTRIES.pay, state.pay);
     body.append(ENTRIES.silson, state.silson);
-    body.append(ENTRIES.goal, `보유:${state.held.join(', ')} | 방식:${state.consultType}(${state.contactTime})`);
+    body.append(ENTRIES.goal, `목적:${state.purpose} | 보유:${state.held.join(', ')} | 방식:${state.consultType}(${state.contactTime})`);
 
     try {
       await fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body });
       dock.classList.add('hidden');
-      addBubble('user', `${name} / ${phone} (${state.consultType})`);
-      await botSay(`✅ <b>${name}</b>님, 무료 점검 신청이 완료되었어요!<br><br>선택하신 <b>${state.consultType}</b>(${state.contactTime})으로 확인 후 바로 안내드릴게요.<br><br><a class="btn-kakao" href="https://open.kakao.com/o/sEof0Bci" target="_blank" rel="noopener">💬 기다리기 싫다면 오픈채팅 바로 열기</a>`, 450);
+      addBubble('user', `${name} / ${phone} (${state.purpose} · ${state.consultType})`);
+      await botSay(`✅ <b>${name}</b>님, <b>${state.purpose}</b> 신청이 완료되었어요!<br><br>선택하신 <b>${state.consultType}</b>(${state.contactTime})으로 확인 후 바로 안내드릴게요.<br><br><a class="btn-kakao" href="https://open.kakao.com/o/sEof0Bci" target="_blank" rel="noopener">💬 기다리기 싫다면 오픈채팅 바로 열기</a>`, 450);
     } catch (e) {
       btn.disabled = false;
       btn.textContent = '다시 시도해 주세요';
